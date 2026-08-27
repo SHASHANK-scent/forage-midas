@@ -1,6 +1,5 @@
 package com.jpmc.midascore;
 
-import com.jpmc.midascore.foundation.Balance;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,13 +15,10 @@ public class TaskFiveTests {
     static final Logger logger = LoggerFactory.getLogger(TaskFiveTests.class);
 
     @Autowired
-    private KafkaProducer kafkaProducer;
+    private TransactionStreamer transactionStreamer;
 
     @Autowired
     private UserPopulator userPopulator;
-
-    @Autowired
-    private FileLoader fileLoader;
 
     @Autowired
     private BalanceQuerier balanceQuerier;
@@ -31,22 +27,17 @@ public class TaskFiveTests {
     @Test
     void task_five_verifier() throws InterruptedException {
         userPopulator.populate();
-        String[] transactionLines = fileLoader.loadStrings("/test_data/rueiwoqp.tyruei");
-        for (String transactionLine : transactionLines) {
-            kafkaProducer.send(transactionLine);
-        }
+        transactionStreamer.stream("/test_data/rueiwoqp.tyruei");
         Thread.sleep(2000);
 
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
-        logger.info("submit the following output to complete the task (include begin and end output denotations)");
-        StringBuilder output = new StringBuilder("\n").append("---begin output ---").append("\n");
+        TaskLog.banner(logger, "submit the following output to complete the task (include begin and end output denotations)");
+        StringBuilder output = new StringBuilder();
         for (int i = 0; i < 13; i++) {
-            Balance balance = balanceQuerier.query((long) i);
-            output.append(balance.toString()).append("\n");
+            if (i > 0) {
+                output.append("\n");
+            }
+            output.append(balanceQuerier.query((long) i).toString());
         }
-        output.append("---end output ---");
-        logger.info(output.toString());
+        TaskLog.denotedOutput(logger, output.toString());
     }
 }
