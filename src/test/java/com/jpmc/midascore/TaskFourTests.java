@@ -15,32 +15,20 @@ public class TaskFourTests {
     static final Logger logger = LoggerFactory.getLogger(TaskFourTests.class);
 
     @Autowired
-    private KafkaProducer kafkaProducer;
+    private TransactionStreamer transactionStreamer;
 
     @Autowired
     private UserPopulator userPopulator;
 
-    @Autowired
-    private FileLoader fileLoader;
-
     @Test
     void task_four_verifier() throws InterruptedException {
         userPopulator.populate();
-        String[] transactionLines = fileLoader.loadStrings("/test_data/alskdjfh.fhdjsk");
-        for (String transactionLine : transactionLines) {
-            kafkaProducer.send(transactionLine);
-        }
+        transactionStreamer.stream("/test_data/alskdjfh.fhdjsk");
         Thread.sleep(2000);
 
-
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
-        logger.info("use your debugger to find out what wilbur's balance is after all transactions are processed");
-        logger.info("kill this test once you find the answer");
-        while (true) {
-            Thread.sleep(20000);
-            logger.info("...");
-        }
+        TaskLog.banner(logger,
+                "use your debugger to find out what wilbur's balance is after all transactions are processed",
+                "kill this test once you find the answer");
+        TaskLog.heartbeatUntilKilled(logger);
     }
 }

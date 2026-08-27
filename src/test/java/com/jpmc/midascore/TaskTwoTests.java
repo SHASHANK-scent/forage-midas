@@ -15,27 +15,16 @@ class TaskTwoTests {
     static final Logger logger = LoggerFactory.getLogger(TaskTwoTests.class);
 
     @Autowired
-    private KafkaProducer kafkaProducer;
-
-    @Autowired
-    private FileLoader fileLoader;
+    private TransactionStreamer transactionStreamer;
 
     @Test
     void task_two_verifier() throws InterruptedException {
-        String[] transactionLines = fileLoader.loadStrings("/test_data/poiuytrewq.uiop");
-        for (String transactionLine : transactionLines) {
-            kafkaProducer.send(transactionLine);
-        }
+        transactionStreamer.stream("/test_data/poiuytrewq.uiop");
         Thread.sleep(2000);
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
-        logger.info("use your debugger to watch for incoming transactions");
-        logger.info("kill this test once you find the answer");
-        while (true) {
-            Thread.sleep(20000);
-            logger.info("...");
-        }
+        TaskLog.banner(logger,
+                "use your debugger to watch for incoming transactions",
+                "kill this test once you find the answer");
+        TaskLog.heartbeatUntilKilled(logger);
     }
 
 }
